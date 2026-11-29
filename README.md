@@ -36,6 +36,8 @@ Tekan `Ctrl+C` di terminal untuk menghentikan aplikasi.
 
 Matriks `A` memiliki tiga baris (`Top`, `Heart`, `Base`) dan tiga kolom bahan (`Bergamot`, `Sandalwood`, `Amber`). Vektor `b` berisi target aroma dalam urutan yang sama. Vektor solusi `x` berisi takaran bahan.
 
+Nilai matriks dan target diisi langsung melalui tabel angka pada halaman. Di hasil, aplikasi menampilkan juga persamaan SPL dalam bentuk aljabar sebelum matriks diperbanyak. Jika solusi tunggal mengandung takaran negatif, aplikasi memberi peringatan bahwa hasil tersebut tidak dapat dibuat secara fisik.
+
 ## Konsep yang diterapkan
 
 - Penyusunan SPL `Ax = b` dan matriks diperbanyak `[A | b]`.

@@ -28,25 +28,6 @@ FORMULAS = {
 CUSTOM_FORMULA = "Atur sendiri"
 
 
-def parse_numbers(text: str) -> list[float]:
-    try:
-        values = [float(value) for value in text.replace(";", " ").replace(",", " ").split()]
-    except ValueError as error:
-        raise ValueError("Masukkan angka yang dipisahkan dengan koma atau spasi.") from error
-    if not values:
-        raise ValueError("Input tidak boleh kosong.")
-    return values
-
-
-def parse_matrix(text: str) -> list[list[float]]:
-    rows = [parse_numbers(line) for line in text.strip().splitlines() if line.strip()]
-    if not rows:
-        raise ValueError("Matriks bahan tidak boleh kosong.")
-    if any(len(row) != len(rows[0]) for row in rows):
-        raise ValueError("Setiap baris matriks harus memiliki jumlah angka yang sama.")
-    return rows
-
-
 def format_number(value: float) -> str:
     if abs(value) < EPSILON:
         value = 0.0
@@ -188,12 +169,31 @@ def solution_expressions(result: dict) -> list[str]:
     return expressions
 
 
-def matrix_to_text(matrix: list[list[float]]) -> str:
-    return "\n".join(", ".join(format_number(value) for value in row) for row in matrix)
-
-
-def target_to_text(target: list[float]) -> str:
-    return ", ".join(format_number(value) for value in target)
+def format_equations(matrix: list[list[float]], target: list[float]) -> list[str]:
+    equations = []
+    for row_index, (row, target_value) in enumerate(zip(matrix, target)):
+        terms = []
+        for column_index, coefficient in enumerate(row):
+            if abs(coefficient) < EPSILON:
+                continue
+            absolute_coefficient = abs(coefficient)
+            coefficient_text = (
+                ""
+                if abs(absolute_coefficient - 1) < EPSILON
+                else format_number(absolute_coefficient)
+            )
+            term = f"{coefficient_text}x_{{{column_index + 1}}}"
+            if not terms:
+                terms.append(f"-{term}" if coefficient < 0 else term)
+            else:
+                sign = "+" if coefficient > 0 else "-"
+                terms.append(f"{sign} {term}")
+        left_side = " ".join(terms) if terms else "0"
+        equations.append(
+            rf"\text{{{NOTES[row_index]}:}} \quad "
+            rf"{left_side} = {format_number(target_value)}"
+        )
+    return equations
 
 
 def load_formula() -> None:
@@ -201,8 +201,11 @@ def load_formula() -> None:
     if formula_name == CUSTOM_FORMULA:
         return
     formula = FORMULAS[formula_name]
-    st.session_state["ingredient_matrix"] = matrix_to_text(formula["matrix"])
-    st.session_state["target_profile"] = target_to_text(formula["target"])
+    for row_index, row in enumerate(formula["matrix"]):
+        for column_index, value in enumerate(row):
+            st.session_state[f"matrix_{row_index}_{column_index}"] = float(value)
+    for row_index, value in enumerate(formula["target"]):
+        st.session_state[f"target_{row_index}"] = float(value)
 
 
 def render_results(matrix: list[list[float]], target: list[float]) -> None:
@@ -218,6 +221,11 @@ def render_results(matrix: list[list[float]], target: list[float]) -> None:
         )
     elif result["unique"]:
         st.success("Solusi tunggal: ada satu racikan yang memenuhi target.")
+        if any(amount < -EPSILON for amount in result["solution"]):
+            st.warning(
+                "Catatan: Secara matematis SPL ini punya solusi tunggal, tetapi ada "
+                "takaran bernilai negatif sehingga racikan ini tidak bisa dibuat secara fisik."
+            )
         columns = st.columns(3)
         for index, column in enumerate(columns):
             amount = result["solution"][index]
@@ -235,6 +243,10 @@ def render_results(matrix: list[list[float]], target: list[float]) -> None:
         st.caption(
             "Rank lebih kecil dari jumlah bahan: ada kombinasi efek bahan yang saling bergantung."
         )
+
+    st.write("**Model Sistem Persamaan Linear (SPL):**")
+    for equation in format_equations(matrix, target):
+        st.latex(equation)
 
     augmented = [row[:] + [target_value] for row, target_value in zip(matrix, target)]
     with st.expander("Matriks awal [A | b] dan bentuk EBT", expanded=True):
@@ -270,10 +282,15 @@ def main() -> None:
     if "formula_preset" not in st.session_state:
         st.session_state["formula_preset"] = preset_names[0]
     default_formula = FORMULAS[preset_names[0]]
-    if "ingredient_matrix" not in st.session_state:
-        st.session_state["ingredient_matrix"] = matrix_to_text(default_formula["matrix"])
-    if "target_profile" not in st.session_state:
-        st.session_state["target_profile"] = target_to_text(default_formula["target"])
+    for row_index, row in enumerate(default_formula["matrix"]):
+        for column_index, value in enumerate(row):
+            key = f"matrix_{row_index}_{column_index}"
+            if key not in st.session_state:
+                st.session_state[key] = float(value)
+    for row_index, value in enumerate(default_formula["target"]):
+        key = f"target_{row_index}"
+        if key not in st.session_state:
+            st.session_state[key] = float(value)
 
     st.selectbox(
         "Pilih contoh racikan",
@@ -285,32 +302,48 @@ def main() -> None:
     st.write("**Target aroma:** " + " · ".join(NOTES))
 
     with st.form("formula_form"):
-        matrix_text = st.text_area(
-            "Matriks komposisi bahan A (baris: Top, Heart, Base; kolom: bahan)",
-            key="ingredient_matrix",
-            height=130,
-        )
-        target_text = st.text_input(
-            "Target profil aroma b (Top, Heart, Base)",
-            key="target_profile",
-        )
+        st.write("**Atur komposisi bahan dan target aroma:**")
+        header_columns = st.columns([1.2, 1, 1, 1, 1])
+        header_columns[0].markdown("**Jenis note**")
+        for column_index, ingredient in enumerate(INGREDIENTS, start=1):
+            header_columns[column_index].markdown(f"**{ingredient}**")
+        header_columns[4].markdown("**Target**")
+
+        matrix_input = []
+        target_input = []
+        for row_index, note in enumerate(NOTES):
+            columns = st.columns([1.2, 1, 1, 1, 1])
+            columns[0].markdown(f"**{note}**")
+            matrix_row = []
+            for column_index, ingredient in enumerate(INGREDIENTS):
+                matrix_row.append(
+                    columns[column_index + 1].number_input(
+                        f"{ingredient} untuk {note}",
+                        key=f"matrix_{row_index}_{column_index}",
+                        step=0.1,
+                        label_visibility="collapsed",
+                    )
+                )
+            matrix_input.append(matrix_row)
+            target_input.append(
+                columns[4].number_input(
+                    f"Target {note}",
+                    key=f"target_{row_index}",
+                    step=0.1,
+                    label_visibility="collapsed",
+                )
+            )
         submitted = st.form_submit_button("Hitung racikan dengan OBE")
 
     if submitted:
         try:
-            matrix = parse_matrix(matrix_text)
-            target = parse_numbers(target_text)
-            if len(matrix) != 3 or len(matrix[0]) != 3:
-                raise ValueError("Matriks harus berukuran 3×3: tiga note dan tiga bahan.")
-            if len(target) != 3:
-                raise ValueError("Target harus berisi tiga angka: Top, Heart, dan Base Note.")
-            render_results(matrix, target)
+            render_results(matrix_input, target_input)
         except ValueError as error:
             st.error(str(error))
 
     st.divider()
     st.caption(
-        "Dibuat untuk mempelajari SPL, OBE, konsistensi sistem, rank, dan nullitas."
+        "Dibuat oleh Farrel Athariz Saffa 140810250026"
     )
 
 

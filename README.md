@@ -1,8 +1,14 @@
-# Racikan Parfum
+# Racikan Parfum Sederhana
 
-Project web ini memakai cerita racikan parfum untuk mempelajari Sistem Persamaan Linear (SPL), Operasi Baris Elementer (OBE), rank, dan nullitas. Pengguna menentukan tiga bahan—Bergamot/Citrus, Sandalwood/Woody, dan Amber/Resin—serta target kekuatan aroma Top, Heart, dan Base Note. Setiap angka pada matriks menunjukkan kekuatan relatif suatu bahan terhadap sebuah note. Program membentuk persamaan `Ax = b`, lalu mereduksi matriks diperbanyak `[A | b]` untuk mencari takaran bahan.
+Aplikasi web kecil untuk belajar Sistem Persamaan Linear (SPL), Operasi Baris Elementer (OBE), rank, dan nullitas. Contohnya memakai dua bahan parfum, Citrus dan Floral, untuk mencapai dua target aroma: Top Note dan Heart Note.
 
-Aplikasi dibuat dengan Python dan Streamlit, sehingga tampil di browser tanpa JavaScript yang perlu ditulis. Hasilnya menunjukkan apakah target punya solusi tunggal, banyak solusi, atau tidak punya solusi; juga menampilkan rank, nullitas, bentuk eselon baris tereduksi, dan setiap langkah OBE.
+Modelnya ditulis `Ax = b`:
+
+- `A` berisi kontribusi dua bahan terhadap dua target aroma.
+- `x1` adalah takaran Citrus dan `x2` adalah takaran Floral.
+- `b` adalah target Top Note dan Heart Note.
+
+Angka yang digunakan adalah contoh matematika, bukan formula parfum sungguhan.
 
 ## Menjalankan aplikasi
 
@@ -14,42 +20,55 @@ Aplikasi dibuat dengan Python dan Streamlit, sehingga tampil di browser tanpa Ja
    python -m pip install -r requirements.txt
    ```
 
-4. Jalankan:
+4. Jalankan aplikasi:
 
    ```powershell
    python -m streamlit run streamlit_app.py
    ```
 
-5. Buka alamat yang ditampilkan di terminal, biasanya `http://localhost:8501`.
+5. Buka alamat yang ditampilkan terminal, biasanya `http://localhost:8501`.
 
 Tekan `Ctrl+C` di terminal untuk menghentikan aplikasi.
 
-## Contoh racikan
+## Tiga contoh di aplikasi
 
-- **Citrus Woody Fresh** — contoh dengan satu solusi.
-- **Warm Amber Night** — contoh racikan berbeda dengan satu solusi.
-- **Banyak kemungkinan** — contoh dengan variabel bebas.
-- **Target tidak cocok** — contoh sistem yang tidak konsisten.
-- **Atur sendiri** — pengguna dapat mengubah matriks komposisi dan target note.
+1. **Racikan dengan satu jawaban** - `x1 + x2 = 7` dan `x1 + 2x2 = 11`, sehingga Citrus = 3 dan Floral = 4.
+2. **Banyak racikan** - `x1 + x2 = 7` dan `2x1 + 2x2 = 14`, sehingga ada variabel bebas dan banyak pasangan takaran.
+3. **Target tidak cocok** - `x1 + x2 = 7` dan `2x1 + 2x2 = 15`, sehingga sistem tidak memiliki solusi.
 
-## Cara membaca input
+## Konsep aljabar linear
 
-Matriks `A` memiliki tiga baris (`Top`, `Heart`, `Base`) dan tiga kolom bahan (`Bergamot`, `Sandalwood`, `Amber`). Vektor `b` berisi target aroma dalam urutan yang sama. Vektor solusi `x` berisi takaran bahan.
+- Matriks diperbanyak `[A|b]` mewakili SPL.
+- Gauss-Jordan melakukan tiga OBE: menukar baris, membagi baris agar pivot menjadi 1, dan menghilangkan angka lain pada kolom pivot.
+- Banyak pivot pada `A` menentukan `rank(A)`.
+- Sistem konsisten jika `rank(A) = rank([A|b])`.
+- `nullitas(A) = jumlah variabel - rank(A)`.
+- Hasilnya dapat berupa solusi tunggal, banyak solusi, atau tidak ada solusi.
 
-Nilai matriks dan target diisi langsung melalui tabel angka pada halaman. Di hasil, aplikasi menampilkan juga persamaan SPL dalam bentuk aljabar sebelum matriks diperbanyak. Jika solusi tunggal mengandung takaran negatif, aplikasi memberi peringatan bahwa hasil tersebut tidak dapat dibuat secara fisik.
+## Arsitektur dan peta kode
 
-## Konsep yang diterapkan
+Tampilan dan perhitungan ada di [streamlit_app.py](streamlit_app.py). Streamlit menampilkan halaman di browser, sedangkan fungsi Python melakukan reduksi dan menampilkan hasil.
 
-- Penyusunan SPL `Ax = b` dan matriks diperbanyak `[A | b]`.
-- Tiga OBE: menukar baris, mengalikan baris dengan konstanta bukan nol, dan menambahkan kelipatan suatu baris ke baris lain.
-- Reduksi Gauss–Jordan hingga bentuk eselon baris tereduksi.
-- Konsistensi: sistem memiliki solusi jika `rank(A) = rank([A | b])`.
-- Rank dan nullitas: `rank(A) + nullitas(A) = jumlah bahan`.
-- Solusi tunggal, solusi dengan parameter bebas, atau sistem tanpa solusi.
+- Baris 6-10: `format_number()` merapikan tampilan angka.
+- Baris 13-32: `format_matrix()` menampilkan matriks.
+- Baris 34-113: `gauss_jordan()` melakukan OBE dan mencatat langkahnya.
+- Baris 116-209: `main()` menampilkan pilihan contoh, membentuk `[A|b]`, menghitung rank/nullitas, dan menampilkan solusi.
+- Baris 212-213: menjalankan `main()` saat aplikasi dimulai.
 
-## Struktur file
+Alur program: pilih contoh -> bentuk matriks -> lakukan OBE -> bandingkan rank -> tampilkan jenis solusi dan langkah hitung.
 
-- `streamlit_app.py` — tampilan web, contoh racikan, reduksi OBE, dan penentuan solusi.
-- `requirements.txt` — dependency Streamlit.
+## Menjalankan secara online
 
-Angka racikan pada aplikasi adalah contoh untuk belajar aljabar, bukan formula parfum siap pakai atau petunjuk keamanan bahan kosmetik.
+Aplikasi dapat diterbitkan melalui Streamlit Community Cloud:
+
+1. Push file project ke repository GitHub.
+2. Buka `https://share.streamlit.io` dan masuk dengan GitHub.
+3. Buat aplikasi baru, lalu pilih repository, branch, dan `streamlit_app.py`.
+4. Pilih Deploy. Setelah selesai, gunakan URL `.streamlit.app` yang diberikan.
+
+## File project
+
+- `streamlit_app.py` - tampilan aplikasi dan logika SPL/OBE.
+- `requirements.txt` - dependency Streamlit.
+- `Dokumentasi_Racikan_Parfum_Final.pdf` - latar belakang, arsitektur, cuplikan kode, peta kode, dan cara menjalankan.
+- `Slide_Presentasi_Racikan_Parfum_Final_Dengan_Kode.pptx` - slide visual dengan cuplikan kode Python, arsitektur, peta kode, dan cara menjalankan.

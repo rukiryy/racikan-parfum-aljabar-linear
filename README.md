@@ -1,74 +1,90 @@
 # Racikan Parfum Sederhana
 
-Aplikasi web kecil untuk belajar Sistem Persamaan Linear (SPL), Operasi Baris Elementer (OBE), rank, dan nullitas. Contohnya memakai dua bahan parfum, Citrus dan Floral, untuk mencapai dua target aroma: Top Note dan Heart Note.
+Aplikasi pembelajaran Sistem Persamaan Linear (SPL) dengan model simulasi tiga bahan parfum: Citrus, Floral, dan Woody. Ketiganya dipasangkan dengan tiga target aroma: Top Note, Heart Note, dan Base Note. Aplikasi memperlihatkan proses Operasi Baris Elementer (OBE), rank, nullitas, serta jenis solusi.
 
-Modelnya ditulis `Ax = b`:
+> Nama dan angka pada model hanya untuk latihan matematika. Koefisiennya dipilih sebagai contoh, bukan hasil pengujian atau data kimia, dan bukan formula parfum sungguhan maupun panduan keselamatan bahan kosmetik.
 
-- `A` berisi kontribusi dua bahan terhadap dua target aroma.
-- `x1` adalah takaran Citrus dan `x2` adalah takaran Floral.
-- `b` adalah target Top Note dan Heart Note.
+## Cerita dan model
 
-Angka yang digunakan adalah contoh matematika, bukan formula parfum sungguhan.
+- `x1` adalah takaran simulasi Citrus, `x2` Floral, dan `x3` Woody.
+- Baris matriks `A` mewakili target aroma; kolomnya mewakili bahan.
+- `b` berisi nilai target untuk Top Note, Heart Note, dan Base Note.
 
-## Menjalankan aplikasi
+Preset **Racikan tiga bahan (3x3)** menggunakan koefisien contoh berikut:
 
-1. Pastikan Python sudah terpasang.
-2. Buka terminal di folder project ini.
-3. Install dependency satu kali:
+```text
+x1 + x2 + x3 = 6          (Top Note)
+x1 + 2x2 + x3 = 9         (Heart Note)
+2x1 + x2 + 3x3 = 10       (Base Note)
+```
 
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
+Salah satu jawabannya adalah `x1 = 2`, `x2 = 3`, dan `x3 = 1`. Contohnya dihitung dengan memasukkan nilai itu ke persamaan: Top Note `2 + 3 + 1 = 6`, Heart Note `2 + 2(3) + 1 = 9`, dan Base Note `2(2) + 3 + 3(1) = 10`. Koefisien hanya bobot dalam model SPL, bukan klaim tentang bagaimana bahan parfum nyata menghasilkan aroma.
 
-4. Jalankan aplikasi:
+Bobot dan target `6`, `9`, `10` dipilih sebagai angka latihan agar perhitungan mudah diperiksa. Misalnya, koefisien `2` untuk Floral pada Heart Note hanya berarti `x2` dihitung dua kali pada persamaan tersebut; itu bukan hasil eksperimen atau klaim bahwa Floral sungguhan menghasilkan aroma dua kali lebih kuat. Model ini menunjukkan cara kerja SPL, bukan cara meracik atau memprediksi parfum nyata.
 
-   ```powershell
-   python -m streamlit run streamlit_app.py
-   ```
+Contoh dasar 2x2 tetap tersedia: Citrus (`x1`) dan Floral (`x2`) untuk target Top Note dan Heart Note.
 
-5. Buka alamat yang ditampilkan terminal, biasanya `http://localhost:8501`.
+## Menggunakan aplikasi
 
-Tekan `Ctrl+C` di terminal untuk menghentikan aplikasi.
+1. Jalankan aplikasi mengikuti petunjuk di bagian berikutnya.
+2. Preset **Racikan tiga bahan (3x3)** dibuka lebih dulu. Kamu juga bisa memilih contoh 2x2 atau **Input sendiri**.
+3. Untuk input sendiri, pilih ukuran 2x2 atau 3x3, lalu masukkan koefisien dan nilai target. `x1` hingga `xN` mewakili bahan; setiap persamaan mewakili satu target aroma.
+4. Pilih **Hitung dengan OBE** untuk melihat rank, nullitas, jenis solusi, bentuk eselon baris tereduksi, dan langkah hitung.
 
-## Tiga contoh di aplikasi
+Contoh yang tersedia:
 
-1. **Racikan dengan satu jawaban** - `x1 + x2 = 7` dan `x1 + 2x2 = 11`, sehingga Citrus = 3 dan Floral = 4.
-2. **Banyak racikan** - `x1 + x2 = 7` dan `2x1 + 2x2 = 14`, sehingga ada variabel bebas dan banyak pasangan takaran.
-3. **Target tidak cocok** - `x1 + x2 = 7` dan `2x1 + 2x2 = 15`, sehingga sistem tidak memiliki solusi.
+1. **Racikan tiga bahan (3x3)** - sistem dengan Citrus, Floral, dan Woody di atas, hasil `x1 = 2`, `x2 = 3`, `x3 = 1`.
+2. **Racikan dasar dengan satu jawaban (2x2)** - `x1 + x2 = 7` dan `x1 + 2x2 = 11`, hasil `x1 = 3`, `x2 = 4`.
+3. **Banyak racikan (2x2)** - `x1 + x2 = 7` dan `2x1 + 2x2 = 14`, memiliki variabel bebas.
+4. **Target tidak cocok (2x2)** - `x1 + x2 = 7` dan `2x1 + 2x2 = 15`, sehingga tidak ada solusi.
 
 ## Konsep aljabar linear
 
-- Matriks diperbanyak `[A|b]` mewakili SPL.
-- Gauss-Jordan melakukan tiga OBE: menukar baris, membagi baris agar pivot menjadi 1, dan menghilangkan angka lain pada kolom pivot.
-- Banyak pivot pada `A` menentukan `rank(A)`.
+- Matriks diperbanyak `[A|b]` berisi koefisien dan target.
+- Gauss-Jordan melakukan pertukaran baris, membuat pivot bernilai 1, dan menghilangkan elemen lain di kolom pivot.
+- `rank(A)` adalah jumlah pivot pada matriks koefisien.
 - Sistem konsisten jika `rank(A) = rank([A|b])`.
 - `nullitas(A) = jumlah variabel - rank(A)`.
-- Hasilnya dapat berupa solusi tunggal, banyak solusi, atau tidak ada solusi.
+- Hasil SPL dapat berupa solusi tunggal, banyak solusi, atau tidak ada solusi.
 
-## Arsitektur dan peta kode
+## Menjalankan secara lokal
 
-Tampilan dan perhitungan ada di [streamlit_app.py](streamlit_app.py). Streamlit menampilkan halaman di browser, sedangkan fungsi Python melakukan reduksi dan menampilkan hasil.
+Pastikan Python tersedia. Jalankan perintah berikut dari folder project:
 
-- Baris 6-10: `format_number()` merapikan tampilan angka.
-- Baris 13-32: `format_matrix()` menampilkan matriks.
-- Baris 34-113: `gauss_jordan()` melakukan OBE dan mencatat langkahnya.
-- Baris 116-209: `main()` menampilkan pilihan contoh, membentuk `[A|b]`, menghitung rank/nullitas, dan menampilkan solusi.
-- Baris 212-213: menjalankan `main()` saat aplikasi dimulai.
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
 
-Alur program: pilih contoh -> bentuk matriks -> lakukan OBE -> bandingkan rank -> tampilkan jenis solusi dan langkah hitung.
+Buka alamat yang ditampilkan terminal, biasanya `http://localhost:8501`. Biarkan terminal tetap berjalan saat aplikasi digunakan. Tekan `Ctrl+C` untuk menghentikannya.
+
+Tes solver dapat dijalankan dengan:
+
+```powershell
+python -B -m unittest -v test_solver
+```
 
 ## Menjalankan secara online
 
-Aplikasi dapat diterbitkan melalui Streamlit Community Cloud:
-
 1. Push file project ke repository GitHub.
 2. Buka `https://share.streamlit.io` dan masuk dengan GitHub.
-3. Buat aplikasi baru, lalu pilih repository, branch, dan `streamlit_app.py`.
-4. Pilih Deploy. Setelah selesai, gunakan URL `.streamlit.app` yang diberikan.
+3. Pilih repository dan branch project, lalu tetapkan `streamlit_app.py` sebagai main file.
+4. Deploy dan gunakan URL `.streamlit.app` yang diberikan.
 
-## File project
+## Arsitektur dan peta kode
 
-- `streamlit_app.py` - tampilan aplikasi dan logika SPL/OBE.
-- `requirements.txt` - dependency Streamlit.
-- `Dokumentasi_Racikan_Parfum_Final.pdf` - latar belakang, arsitektur, cuplikan kode, peta kode, dan cara menjalankan.
-- `Slide_Presentasi_Racikan_Parfum_Final_Dengan_Kode.pptx` - slide visual dengan cuplikan kode Python, arsitektur, peta kode, dan cara menjalankan.
+Alur program: pilih contoh atau input sendiri -> bentuk `A`, `b`, dan `[A|b]` -> reduksi Gauss-Jordan -> hitung rank/nullitas -> tampilkan solusi dan langkah OBE.
+
+- `format_number()` dan `format_matrix()` merapikan tampilan angka dan matriks.
+- `format_equation()` membentuk tampilan persamaan dari koefisien.
+- `gauss_jordan()` melakukan OBE dan mencatat langkahnya.
+- `format_solution()` menampilkan solusi variabel, termasuk variabel bebas.
+- `main()` menangani contoh, input 2x2/3x3, rank, nullitas, dan hasil di Streamlit.
+
+## Dokumen project
+
+- [streamlit_app.py](streamlit_app.py) - antarmuka, cerita model parfum, dan perhitungan SPL/OBE.
+- [test_solver.py](test_solver.py) - tes contoh 2x2 serta solusi tunggal, banyak solusi, dan inkonsistensi 3x3.
+- [requirements.txt](requirements.txt) - dependency Streamlit.
+- [140810250026_Farrel Athariz Saffa_Dokumentasi_Projek Alin.pdf](140810250026_Farrel%20Athariz%20Saffa_Dokumentasi_Projek%20Alin.pdf) - latar belakang/model, arsitektur, peta kode, cuplikan kode, dan petunjuk menjalankan.
+- [140810250026_Farrel Athariz Saffa_Slide_Projek Alin.pptx](140810250026_Farrel%20Athariz%20Saffa_Slide_Projek%20Alin.pptx) - presentasi yang sudah dirapikan agar teks tidak bertumpuk dan cuplikan kode terbaca.
